@@ -1,4 +1,4 @@
-# bookmarksSCW: plan
+# markSCW: plan
 
 A browser extension that keeps bookmarks the same across Chrome, Edge, Brave, Firefox and other
 browsers, **without creating duplicates**, and is meant to be released publicly (Chrome Web Store,
@@ -43,7 +43,7 @@ This shapes the whole design, so it comes first.
 - **Browser bookmark IDs aren't shared.** Chrome's bookmark "id 152" means nothing to Firefox, so
   the tool has nothing permanent to match on.
 
-**bookmarksSCW's answer:**
+**markSCW's answer:**
 
 - Every bookmark and folder gets a **permanent ID of our own** (a random UUID) the first time it's
   synced. Each browser keeps a small table: "my local bookmark 152 = UUID 7f3a…".
@@ -103,7 +103,7 @@ Two levels:
 
 1. **Works already:** a driveSCW drive is a folder, so option B can point at it.
 2. **Built-in (free edition included):** the driveSCW installer also installs the shared
-   bookmarksSCW helper. The extension detects it and offers "Use your driveSCW account". The
+   markSCW helper. The extension detects it and offers "Use your driveSCW account". The
    helper talks to the WebDAV server itself, using driveSCW's stored login. The login never passes
    to the extension, and sync keeps working when the drive isn't mounted. It doesn't use one of
    the free edition's mounted-drive slots.
@@ -126,10 +126,10 @@ URLs" for the extension, but it can't write them, and Firefox doesn't allow even
 
 ### What's stored
 
-In one folder (e.g. `bookmarksSCW/`), whatever the storage type:
+In one folder (e.g. `markSCW/`), whatever the storage type:
 
 ```
-bookmarksSCW/
+markSCW/
   vault.json               salt, key-check value, format version (no bookmarks, not secret)
   devices/<device-id>/     one folder per browser that has joined
     log-000001.enc         that browser's changes, encrypted, written once, never edited
@@ -335,7 +335,8 @@ Also needed before release:
 - A product page + privacy policy on devscw.com (static pages only).
 - **Open source**, public repo from day one, MIT license (its no-warranty clause covers
   liability). The helper is included.
-- A name check: "bookmarksSCW" is distinctive; confirm nothing similar is listed.
+- Store listing name: "markSCW: Bookmark Sync". Name checked 2026-12-03: nothing called markSCW
+  in the Chrome or Firefox stores or on GitHub (several unrelated "Mark…" bookmark tools exist).
 - Google OAuth verification only when option D is built.
 
 ---
@@ -366,7 +367,7 @@ Usable day to day from stage 2 on, with WebDAV/Nextcloud.
 - No Floccus import; the first browser installed is the starting copy.
 - Joining is automatic by default (section 6), with the one-by-one review only as an option.
 - driveSCW support works in driveSCW's free edition.
-- One shared "bookmarksSCW Helper", installed standalone or by driveSCW.
+- One shared "markSCW Helper", installed standalone or by driveSCW.
 
 ## 13. Open questions
 
