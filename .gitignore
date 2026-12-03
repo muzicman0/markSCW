@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+*.zip
+*.xpi
+*.crx
+
+# Extension signing keys and secrets: never commit
+*.pem
+*.key
+.env
+.env.*
+secrets/
+
+# Real bookmark data (backups, exports, test trees): never commit
+backups/
+private/
+Bookmarks
+Bookmarks.bak
+bookmarks_*.html
+*.bookmarks.html
+
+# Editor and OS clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
