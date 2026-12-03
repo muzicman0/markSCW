@@ -27,3 +27,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Probe helper manifests written by install.ps1
+probe/helper/manifest-*.json

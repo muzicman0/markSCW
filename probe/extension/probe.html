@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>markSCW stage 0 probe</title>
+<style>
+  body { font: 15px/1.45 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #1d1d1f; }
+  h1 { font-size: 1.4rem; margin-bottom: .2rem; }
+  .sub { color: #555; margin-top: 0; }
+  ol { padding-left: 1.2rem; }
+  li { margin: .8rem 0; }
+  button { font: inherit; padding: .35rem .8rem; margin-right: .4rem; cursor: pointer; }
+  .note { color: #555; font-size: .9rem; }
+  pre { background: #f4f4f6; border: 1px solid #ddd; border-radius: 6px; padding: .8rem; white-space: pre-wrap; word-break: break-word; max-height: 30rem; overflow: auto; font-size: .82rem; }
+  #status { min-height: 1.4em; font-weight: 600; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1b1b1d; color: #e8e8ea; }
+    .sub, .note { color: #aaa; }
+    pre { background: #26262a; border-color: #3a3a40; }
+  }
+</style>
+</head>
+<body>
+<h1>markSCW stage 0 probe</h1>
+<p class="sub" id="browser">Detecting browser…</p>
+
+<ol>
+  <li><button id="btn-shape">Bookmark layout</button>
+    <span class="note">Counts and structure only: no bookmark titles or addresses are recorded.</span></li>
+  <li><button id="btn-pick">Choose a test folder</button>
+    <span class="note">Pick any empty folder. A <code>markscw-probe</code> subfolder with small text files is created in it.</span></li>
+  <li><button id="btn-bg">Test folder from background</button>
+    <span class="note">Can the extension reach the folder with no page open?</span></li>
+  <li><b>Restart the browser</b>, open this page again (toolbar button), and check the new
+    "folder: on page load" result. Then press <button id="btn-regrant">Re-grant folder access</button>
+    and note whether the browser asked anything.</li>
+  <li><button id="btn-native">Test helper</button>
+    <span class="note">Install the stand-in helper first (see <code>probe/README.md</code>).</span></li>
+</ol>
+
+<p id="status"></p>
+<p><button id="btn-copy">Copy results</button><button id="btn-clear">Clear results</button></p>
+<pre id="results">No results yet.</pre>
+
+<script src="shared.js"></script>
+<script src="probe.js"></script>
+</body>
+</html>

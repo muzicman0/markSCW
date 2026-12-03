@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "markSCW stage 0 probe",
+  "version": "0.0.1",
+  "description": "Throwaway test extension for markSCW planning. Reports bookmark layout (no titles or addresses), folder access and helper connection.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsTMtv2tVKKm5yisvCX5K2J6EJI0UgWFfxZbbNSGmnOTwOfMCJTf1yi5vODgTg0i80aAAV2nZFzukTotAs8FEU07BFdn5vSrDyZh9C+1avFxjbG8fHweDUlsTqELpS+81dlkIA8xOj5ldzIiTfDgoMNKA6SfbKWw/G/DGq63Mh6MjdxYPJruUkLZl0ExWLDZkPcFiGEeFaJSLWKAdbDSYv4TApv/T9WL+tc6helIJswgMvyv1bpjbE00v15ir+jBbOsll1Q2tw1flFVmA6BAvuagt24t1iDOJWwhJCvtCEMPU8hSCsRUAGL5gP8sNzqCnOZD8mGjZbrrWE6ClMIVOeQIDAQAB",
+  "permissions": ["bookmarks", "storage", "nativeMessaging", "offscreen"],
+  "background": {
+    "service_worker": "bg.js",
+    "scripts": ["shared.js", "bg.js"]
+  },
+  "action": {
+    "default_title": "Open markSCW probe"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "markscw-probe@devscw.com",
+      "strict_min_version": "121.0"
+    }
+  }
+}
