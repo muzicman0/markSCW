@@ -262,9 +262,25 @@ differ: someone asked to review hundreds of differences will just uninstall.
 
 ### Before joining: other sync tools
 
-If Floccus, Chrome sync or Edge sync appears to be active (detected where possible, otherwise
-asked once), the join screen warns that two sync tools on one bookmark tree will fight and make
-duplicates, and suggests turning the other one off first.
+Floccus must be turned off before joining: two tools comparing and rewriting one tree is the main
+duplicate source this project exists to fix.
+
+The browser's own sync (Chrome sync, Edge sync, Brave Sync, Firefox Sync) is detected where the
+browser reports it. Chromium browsers mark synced bookmark folders with `syncing: true` (confirmed
+in Brave in stage 0). Elsewhere the user is asked once. Two setups are supported, and the join
+screen explains both:
+
+1. **Recommended: markSCW on every browser**, with each browser's own bookmark sync turned off.
+   One sync tool per browser, nothing to conflict with.
+2. **Bridge: markSCW on one install per browser family**, with that family's own sync carrying
+   bookmarks to its other installs (including phones, which markSCW doesn't cover yet).
+   - Only one install per family may run markSCW. Devices register in the storage folder with
+     their browser family and whether its own sync is on, so a second Brave with Brave Sync on is
+     stopped at the join screen: "Another Brave already syncs these bookmarks through Brave Sync.
+     Use only one."
+   - When the browser's sync re-downloads the tree and gives every bookmark a new local ID, the
+     extension sees many removals and creations within seconds. It treats that as "local IDs
+     changed", re-links by matching (as in section 4), and creates no changes or duplicates.
 
 ---
 
