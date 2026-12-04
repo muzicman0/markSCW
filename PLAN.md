@@ -313,6 +313,7 @@ A separate **Find duplicates** screen (never automatic):
 | Edge "Favorites" naming | Edge calls them favorites | – | Labels only; same API. |
 | Chrome account vs device bookmarks (newer Chrome) | Two separate trees when signed in to Chrome sync | – | Sync one tree, chosen in settings (default: the one the bookmarks bar shows). Warn if Chrome's own sync is also on. |
 | Managed (company) bookmarks | Read-only folder set by an administrator | Same | Skipped; never synced or changed. |
+| Edge Workspaces | Extra top-level folder with no `folderType` (Edge only) | – | Skipped, like any root without a known `folderType`. |
 | Folder storage (section 3B) | Folder picker in Chrome & Edge; off by default in Brave | Not available | Helper program where the picker isn't available. |
 | Background | Service worker (reaches a chosen folder directly; no offscreen page needed, confirmed in stage 0) | Event page | One codebase; the build script writes a manifest per browser. |
 | Sign-in to Google (option D, later) | `identity.launchWebAuthFlow` | `identity.launchWebAuthFlow` | Same call everywhere. |
@@ -384,13 +385,14 @@ Usable day to day from stage 2 on, with WebDAV/Nextcloud.
 |---|---|---|---|---|---|
 | Brave 158 | Bar + Other, `folderType` set, `syncing: true` (Brave Sync on) | Not available (off by default) | – | – | Works |
 | Chrome 158 | Same as Brave; Chrome sync on | Works | Works directly in the service worker (offscreen also works) | Lapses by default; stays granted after "Allow on every visit" | Works |
-| Edge | (pending) | | | | |
+| Edge 158 | Favorites bar + Other favorites (`folderType` set), plus a **Workspaces** root with no `folderType`; Edge sync on | Works | Works directly (offscreen also works) | Same as Chrome: stays granted after "Allow on every visit" | Works |
 | Firefox | (pending) | | | | |
 
 - No browser so far gives a "last edited" date for bookmarks (only `dateAdded`, `dateLastUsed`),
   which confirms "the synced copy wins" in section 6.
 - Top-level folders can be mapped by `folderType` (`bookmarks-bar`, `other`, `mobile`, `managed`)
-  rather than by ID or name.
+  rather than by ID or name. **Only roots with a known `folderType` are synced**; anything else
+  (Edge's Workspaces, future browser-specific roots) is skipped.
 - The Python stand-in helper took 200–570 ms per message, mostly process start-up. The real
   helper is a compiled program on one long-lived connection (`connectNative`).
 - A real collection to test with: 561 bookmarks, 56 folders, 79 addresses saved more than once
