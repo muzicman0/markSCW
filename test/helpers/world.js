@@ -1,7 +1,7 @@
 // A small world for tests: one shared storage folder, a shared fake clock, and browsers that join it.
 
-import { Engine } from '../../src/core/engine.js';
-import { MemoryStorage } from '../../src/storage/memory.js';
+import { Engine } from '../../extension/src/core/engine.js';
+import { MemoryStorage } from '../../extension/src/storage/memory.js';
 import { FakeBrowser, MemoryKV, canonical } from './fake-browser.js';
 
 export const PASS = 'correct horse battery staple';

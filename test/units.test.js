@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Clock, parseStamp } from '../src/core/hlc.js';
-import { keyBetween } from '../src/core/position.js';
-import { State } from '../src/core/state.js';
-import { createVault, openVault, seal, unseal } from '../src/core/crypto.js';
-import { longestIncreasing } from '../src/core/local.js';
+import { Clock, parseStamp } from '../extension/src/core/hlc.js';
+import { keyBetween } from '../extension/src/core/position.js';
+import { State } from '../extension/src/core/state.js';
+import { createVault, openVault, seal, unseal } from '../extension/src/core/crypto.js';
+import { longestIncreasing } from '../extension/src/core/local.js';
 
 test('clock stamps always increase and follow remote clocks', () => {
   let t = 1000;

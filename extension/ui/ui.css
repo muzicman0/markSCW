@@ -1,0 +1,55 @@
+:root {
+  --bg: #ffffff;
+  --fg: #1d1d1f;
+  --muted: #5f6368;
+  --line: #dadce0;
+  --accent: #1a73e8;
+  --warn-bg: #fff4e5;
+  --warn-fg: #8a4b00;
+  --err-bg: #fdecea;
+  --err-fg: #a50e0e;
+  --ok-fg: #137333;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f1f22;
+    --fg: #e8eaed;
+    --muted: #9aa0a6;
+    --line: #3c4043;
+    --accent: #8ab4f8;
+    --warn-bg: #3a2e1a;
+    --warn-fg: #fdd59a;
+    --err-bg: #3c1f1f;
+    --err-fg: #f6aea9;
+    --ok-fg: #81c995;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1 { font-size: 1.35rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 1.6rem 0 .5rem; }
+p { margin: .4rem 0; }
+.muted { color: var(--muted); font-size: .9rem; }
+label { display: block; margin: .7rem 0 .2rem; font-weight: 600; }
+input[type=text], input[type=url], input[type=password] {
+  width: 100%; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 6px;
+  background: transparent; color: var(--fg); font: inherit;
+}
+.check { display: flex; gap: .5rem; align-items: flex-start; font-weight: 400; margin-top: .8rem; }
+.check input { margin-top: .25rem; }
+button {
+  font: inherit; padding: .45rem 1rem; border-radius: 6px; border: 1px solid var(--line);
+  background: transparent; color: var(--fg); cursor: pointer; margin: .8rem .4rem 0 0;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { button.primary { color: #202124; } }
+button:disabled { opacity: .55; cursor: default; }
+.box { border-radius: 8px; padding: .6rem .8rem; margin: .8rem 0; }
+.warn { background: var(--warn-bg); color: var(--warn-fg); }
+.error { background: var(--err-bg); color: var(--err-fg); }
+.ok { color: var(--ok-fg); }
+.hidden { display: none !important; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; margin: .5rem 0; }
+dt { color: var(--muted); }
+dd { margin: 0; word-break: break-all; }

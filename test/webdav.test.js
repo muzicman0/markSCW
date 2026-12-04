@@ -4,8 +4,8 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { WebDavStorage, parseMultistatus } from '../src/storage/webdav.js';
-import { Engine } from '../src/core/engine.js';
+import { WebDavStorage, parseMultistatus } from '../extension/src/storage/webdav.js';
+import { Engine } from '../extension/src/core/engine.js';
 import { FakeBrowser, MemoryKV } from './helpers/fake-browser.js';
 
 const USER = 'alice';

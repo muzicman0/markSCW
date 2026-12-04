@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>markSCW settings</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  main { max-width: 40rem; margin: 2rem auto; padding: 0 1.2rem 3rem; }
+  section { border-top: 1px solid var(--line); padding-top: .4rem; margin-top: 1.4rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>markSCW: Bookmark Sync</h1>
+  <p class="muted">Development build (stage 1). Keeps this browser's bookmarks the same as your other
+    browsers', encrypted, in storage you choose.</p>
+
+  <div id="err" class="box error hidden"></div>
+
+  <!-- Connected -->
+  <section id="connected" class="hidden">
+    <h2>This browser is syncing</h2>
+    <p id="state-line"></p>
+    <dl>
+      <dt>Browser</dt><dd id="c-browser"></dd>
+      <dt>Server</dt><dd id="c-server"></dd>
+      <dt>Folder</dt><dd id="c-folder"></dd>
+    </dl>
+    <div id="c-locked" class="hidden">
+      <label for="unlock-pass">Sync passphrase</label>
+      <input id="unlock-pass" type="password" autocomplete="current-password">
+      <button id="unlock" class="primary">Unlock</button>
+    </div>
+    <div id="c-rejoin" class="box warn hidden">
+      This browser hasn't synced for a long time, so it has to rejoin. Rejoining combines its
+      bookmarks with the synced ones and deletes nothing.
+      <br><button id="rejoin" class="primary">Rejoin</button>
+    </div>
+    <label class="check"><input id="remember" type="checkbox">
+      <span>Remember the passphrase on this computer. Convenient, but the key is then stored
+        unencrypted in this browser's extension storage.</span></label>
+    <button id="sync-now" class="primary">Sync now</button>
+    <button id="disconnect">Disconnect this browser</button>
+    <p class="muted">Disconnecting forgets the server details and passphrase here. Your bookmarks
+      stay as they are, in this browser and in the sync.</p>
+  </section>
+
+  <!-- Step 1: storage -->
+  <section id="step-storage" class="hidden">
+    <h2>1. Where to keep your bookmarks</h2>
+    <p class="muted">A WebDAV server: Nextcloud, ownCloud, many NAS boxes and hosting providers.
+      For Nextcloud, create an app password under Settings → Security, and enter just your
+      server's address.</p>
+    <form id="storage-form">
+      <label for="url">Server address</label>
+      <input id="url" type="url" placeholder="https://cloud.example.com" required>
+      <label for="user">Username</label>
+      <input id="user" type="text" autocomplete="username" required>
+      <label for="password">App password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <label for="folder">Folder name on the server</label>
+      <input id="folder" type="text" value="markSCW" required>
+      <button class="primary" type="submit">Connect</button>
+    </form>
+  </section>
+
+  <!-- Step 2: passphrase -->
+  <section id="step-pass" class="hidden">
+    <h2 id="pass-title"></h2>
+    <p id="pass-intro"></p>
+    <div id="sync-warning" class="box warn hidden"></div>
+    <form id="pass-form">
+      <label for="pass1">Sync passphrase</label>
+      <input id="pass1" type="password" autocomplete="new-password" required minlength="8">
+      <div id="pass2-wrap">
+        <label for="pass2">Passphrase again</label>
+        <input id="pass2" type="password" autocomplete="new-password">
+      </div>
+      <p id="pass-note" class="muted"></p>
+      <label class="check"><input id="remember-new" type="checkbox">
+        <span>Remember it on this computer (stored unencrypted in this browser's extension storage).</span></label>
+      <p class="muted">First, a backup of this browser's bookmarks is downloaded (an HTML file any
+        browser can import). Joining combines bookmarks and deletes nothing.</p>
+      <button id="go" class="primary" type="submit"></button>
+      <button id="back" type="button">Back</button>
+    </form>
+  </section>
+
+  <p id="busy" class="hidden"><b>Working…</b> <span id="busy-what"></span></p>
+</main>
+<script type="module" src="settings.js"></script>
+</body>
+</html>

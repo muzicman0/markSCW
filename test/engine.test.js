@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeWorld, settle, PASS, DAY } from './helpers/world.js';
 import { FakeBrowser, MemoryKV, allTitles } from './helpers/fake-browser.js';
-import { Engine } from '../src/core/engine.js';
+import { Engine } from '../extension/src/core/engine.js';
 
 const find = (b, title) => [...b.nodes.entries()].find(([, n]) => n.title === title)?.[0];
 
