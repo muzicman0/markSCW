@@ -77,9 +77,13 @@ A browser extension can't open an ordinary file path the way a desktop program c
 around that:
 
 1. **Chrome and Edge: the browser's folder picker** (File System Access API). You choose the folder
-   once in settings. The browser asks again for permission after a restart; that click is combined
-   with the passphrase prompt the extension shows at browser start anyway (section 5), so it adds
-   nothing. Brave turns this API off by default, and Firefox doesn't have it.
+   once in settings. Confirmed in Chrome (stage 0): by default access lapses at each browser
+   restart, but the first time access is restored after a restart, Chrome offers **"Allow on every
+   visit"**. Once that's chosen, the folder stays reachable across restarts with no clicks, from
+   the background too. Setup therefore picks the folder, then walks through one restart-style
+   re-grant with "Allow on every visit" highlighted. If access is ever lost (permission revoked,
+   site data cleared), sync pauses and the popup shows a one-click "Resume sync". Brave turns
+   this API off by default, and Firefox doesn't have it.
 2. **Every browser: a small helper program** (native messaging). It's a tiny program, installed
    once per computer, that the extension asks to read and write files in the one folder you chose.
    It's the only way to reach a folder from Firefox and Brave. The browser stores can't install it,
@@ -310,7 +314,7 @@ A separate **Find duplicates** screen (never automatic):
 | Chrome account vs device bookmarks (newer Chrome) | Two separate trees when signed in to Chrome sync | – | Sync one tree, chosen in settings (default: the one the bookmarks bar shows). Warn if Chrome's own sync is also on. |
 | Managed (company) bookmarks | Read-only folder set by an administrator | Same | Skipped; never synced or changed. |
 | Folder storage (section 3B) | Folder picker in Chrome & Edge; off by default in Brave | Not available | Helper program where the picker isn't available. |
-| Background | Service worker (folder access via an offscreen page) | Event page | One codebase; the build script writes a manifest per browser. |
+| Background | Service worker (reaches a chosen folder directly; no offscreen page needed, confirmed in stage 0) | Event page | One codebase; the build script writes a manifest per browser. |
 | Sign-in to Google (option D, later) | `identity.launchWebAuthFlow` | `identity.launchWebAuthFlow` | Same call everywhere. |
 | Safari | – | – | Not planned (needs a Mac app wrapper and an Apple review). |
 
@@ -325,7 +329,6 @@ only on request.
 - `storage`, `alarms`: settings and periodic sync.
 - `nativeMessaging`: optional permission, requested only when the user chooses the helper or
   driveSCW.
-- `offscreen` (Chromium): for folder access from the background.
 - `identity`: only once Google Drive (option D) is added.
 - Host access **only** to the user's WebDAV address, requested at the moment it's added. No access
   to web pages, so no content scripts and an easy store review.
@@ -375,7 +378,25 @@ Usable day to day from stage 2 on, with WebDAV/Nextcloud.
 
 ---
 
-## 12. Decisions so far
+## 12. Stage 0 results (2026-12-03, Windows 11)
+
+| Browser | Layout | Folder picker | Folder from background | After restart | Helper |
+|---|---|---|---|---|---|
+| Brave 158 | Bar + Other, `folderType` set, `syncing: true` (Brave Sync on) | Not available (off by default) | – | – | Works |
+| Chrome 158 | Same as Brave; Chrome sync on | Works | Works directly in the service worker (offscreen also works) | Lapses by default; stays granted after "Allow on every visit" | Works |
+| Edge | (pending) | | | | |
+| Firefox | (pending) | | | | |
+
+- No browser so far gives a "last edited" date for bookmarks (only `dateAdded`, `dateLastUsed`),
+  which confirms "the synced copy wins" in section 6.
+- Top-level folders can be mapped by `folderType` (`bookmarks-bar`, `other`, `mobile`, `managed`)
+  rather than by ID or name.
+- The Python stand-in helper took 200–570 ms per message, mostly process start-up. The real
+  helper is a compiled program on one long-lived connection (`connectNative`).
+- A real collection to test with: 561 bookmarks, 56 folders, 79 addresses saved more than once
+  (103 extra copies) from Floccus.
+
+## 13. Decisions so far
 
 - Storage: WebDAV first, then folders (with helper), then driveSCW; Google Drive direct later.
 - Passphrase: asked once per browser start by default; "remember" is opt-in.
@@ -385,6 +406,6 @@ Usable day to day from stage 2 on, with WebDAV/Nextcloud.
 - driveSCW support works in driveSCW's free edition.
 - One shared "markSCW Helper", installed standalone or by driveSCW.
 
-## 13. Open questions
+## 14. Open questions
 
 None at the moment.
