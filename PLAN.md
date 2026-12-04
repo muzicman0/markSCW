@@ -245,6 +245,11 @@ differ: someone asked to review hundreds of differences will just uninstall.
    "Edge has a folder 'Imported from Chrome' with 812 bookmarks you already sync. Remove it?
    [Remove] [Keep]". This is the only question that can appear by default, and the folder goes
    into the backup either way.
+6. **Built-in starter bookmarks stay local.** Browsers ship starter bookmarks (Firefox's "Mozilla
+   Firefox" folder in the Bookmarks Menu with Get Help, Customize Firefox, Get Involved, About Us;
+   similar sets in Edge and Chrome). While unchanged, they're left where they are but not synced,
+   so they don't spread to every browser; the join report mentions them. A known list of starter
+   addresses per browser drives this. Edited or moved starter bookmarks are treated as the user's.
 
 ### What the user sees
 
@@ -308,7 +313,7 @@ A separate **Find duplicates** screen (never automatic):
 
 | Topic | Chrome / Edge / Brave | Firefox | Plan |
 |---|---|---|---|
-| Top-level folders | Bookmarks bar, Other bookmarks, Mobile bookmarks | Bookmarks Toolbar, Bookmarks Menu, Other Bookmarks, Mobile Bookmarks | Map to shared roots: **Toolbar**, **Other**, **Menu** (Firefox only), **Mobile**. Firefox's Menu appears as a folder named "Bookmarks Menu" inside Other on Chromium browsers. The mapping is shown in settings. |
+| Top-level folders | Bookmarks bar, Other bookmarks, Mobile bookmarks | Bookmarks Toolbar, Bookmarks Menu, Other Bookmarks, Mobile Bookmarks | Map to shared roots: **Toolbar**, **Other**, **Menu** (Firefox only), **Mobile**. Chromium: by `folderType` (`bookmarks-bar`, `other`, `mobile`). Firefox: by its fixed root IDs (`toolbar_____`, `unfiled_____`, `menu________`, `mobile______`); Firefox has no `folderType`. Firefox's Menu appears as a folder named "Bookmarks Menu" inside Other on Chromium browsers. The mapping is shown in settings. |
 | Separators | Not supported | Supported | Kept in the synced copy; Chromium browsers skip them, so they survive a round trip. |
 | Edge "Favorites" naming | Edge calls them favorites | – | Labels only; same API. |
 | Chrome account vs device bookmarks (newer Chrome) | Two separate trees when signed in to Chrome sync | – | Sync one tree, chosen in settings (default: the one the bookmarks bar shows). Warn if Chrome's own sync is also on. |
@@ -379,17 +384,23 @@ Usable day to day from stage 2 on, with WebDAV/Nextcloud.
 
 ---
 
-## 12. Stage 0 results (2026-12-03, Windows 11)
+## 12. Stage 0 results (2026-12-03/04, Windows 11)
 
 | Browser | Layout | Folder picker | Folder from background | After restart | Helper |
 |---|---|---|---|---|---|
 | Brave 158 | Bar + Other, `folderType` set, `syncing: true` (Brave Sync on) | Not available (off by default) | – | – | Works |
 | Chrome 158 | Same as Brave; Chrome sync on | Works | Works directly in the service worker (offscreen also works) | Lapses by default; stays granted after "Allow on every visit" | Works |
 | Edge 158 | Favorites bar + Other favorites (`folderType` set), plus a **Workspaces** root with no `folderType`; Edge sync on | Works | Works directly (offscreen also works) | Same as Chrome: stays granted after "Allow on every visit" | Works |
-| Firefox | (pending) | | | | |
+| Firefox 161 | Four roots with fixed IDs, no `folderType`, no `syncing` (Firefox Sync can't be detected; ask once). Only the built-in starter bookmarks present. | Not available | – (event page, no offscreen API) | – | Works |
 
-- No browser so far gives a "last edited" date for bookmarks (only `dateAdded`, `dateLastUsed`),
-  which confirms "the synced copy wins" in section 6.
+- No browser gives a "last edited" date for bookmarks (Chromium: `dateAdded`, `dateLastUsed`;
+  Firefox: `dateAdded` only), which confirms "the synced copy wins" in section 6.
+- The one manifest (`service_worker` + `scripts`, `browser_specific_settings`) loaded in all four.
+- Not yet seen in practice: Chrome's separate account/device trees, Firefox separators, and
+  "Imported from…" folders (none in this collection). Covered by the stage 1–2 tests instead.
+
+Stage 0 is complete: Chrome and Edge can use a folder directly (after "Allow on every visit");
+Brave and Firefox need the helper for folder storage; WebDAV works everywhere.
 - Top-level folders can be mapped by `folderType` (`bookmarks-bar`, `other`, `mobile`, `managed`)
   rather than by ID or name. **Only roots with a known `folderType` are synced**; anything else
   (Edge's Workspaces, future browser-specific roots) is skipped.
