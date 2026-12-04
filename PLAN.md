@@ -136,9 +136,11 @@ In one folder (e.g. `markSCW/`), whatever the storage type:
 markSCW/
   vault.json               salt, key-check value, format version (no bookmarks, not secret)
   devices/<device-id>/     one folder per browser that has joined
+    device.enc             which browser this is and when it joined
     log-000001.enc         that browser's changes, encrypted, written once, never edited
     log-000002.enc
-    seen.enc               how far this browser has read every other device's log
+    seen.enc               how far this browser has read every other device's log (rewritten
+                           only by its owner)
     snap-<time>.enc        a compacted full copy written by this device (section 4)
 ```
 
@@ -180,10 +182,16 @@ counting as active, so a forgotten laptop can't block cleanup forever. When it c
 rebuilds from the newest snapshot and then replays its own unsent changes on top, by the normal
 conflict rules.
 
-**Applying changes to the browser** happens through the browser's bookmarks API. Before applying a
-remote change, the extension notes exactly which bookmark and which change it expects, and ignores
-only that echo. Your own edits made at the same moment still sync, instead of being lost inside an
-"ignore everything for now" window.
+**Finding local changes and applying remote ones** (as built in stage 1). The extension keeps a
+"shadow": what it left the browser looking like at the end of the last sync, by permanent ID. Each
+sync compares the browser's tree with the shadow to find what the user changed (bookmark events
+only trigger a sync; they're not trusted as the record of changes). Then it makes the browser match
+the synced tree, and the result becomes the new shadow. The extension's own changes therefore
+never echo back as new ones, and an edit made while a sync is being applied is still noticed next
+time.
+
+**Positions** use variable-length "fractional index" keys: appending stays a few characters long
+however many bookmarks are added, and a key can always be made between two others.
 
 **If the local ID table is lost** (extension reinstalled, its data cleared, a browser profile
 restored, or Chrome re-downloading its own synced tree with new local IDs), the extension never
@@ -220,6 +228,13 @@ target is **one screen, one button, no questions** in the normal case, even when
 differ: someone asked to review hundreds of differences will just uninstall.
 
 ### Rules that make it automatic
+
+(Stage 1 already matches globally: bookmarks by address anywhere in the tree, folders by a name
+unique on both sides, then by contents as a last resort, and leftovers against items deleted in
+the sync, so two out-of-date browsers can't each bring back their own copy. A bookmark with the
+same title in the same place but a different address is kept twice rather than merged: it's a
+"probably the same" item for the review list, since merging could silently replace a real
+bookmark's address.)
 
 1. **Never delete during a join; combine.** Everything in this browser that isn't in the synced
    copy is added. The worst possible result is an extra bookmark, never a lost one, and extras are
@@ -332,12 +347,16 @@ only on request.
 ## 9. Permissions and privacy
 
 - `bookmarks`: the core of the extension.
-- `storage`, `alarms`: settings and periodic sync.
+- `storage`, `unlimitedStorage`, `alarms`: settings, the local copy of the sync state, periodic
+  sync.
 - `nativeMessaging`: optional permission, requested only when the user chooses the helper or
   driveSCW.
 - `identity`: only once Google Drive (option D) is added.
 - Host access **only** to the user's WebDAV address, requested at the moment it's added. No access
   to web pages, so no content scripts and an easy store review.
+- The WebDAV app password is stored in the extension's own storage, unencrypted (stage 1). Before
+  release: keep it encrypted under the sync key where possible, and tell users to use an app
+  password they can revoke rather than their main one.
 - No analytics, no tracking, no server of ours. The privacy policy is short: "your bookmarks are
   encrypted on your device and stored only in the storage you chose."
 - Firefox data-collection declaration: likely **none**, since nothing goes to us (to confirm when
@@ -371,7 +390,7 @@ Also needed before release:
 | Stage | What | Done when |
 |---|---|---|
 | **0. Checks** (short) | Dump each browser's bookmark tree shape (including Chrome's account/device split and Edge's import folders). Test the folder picker in Chrome and Edge: does permission survive a restart, and can the background reach the folder through an offscreen page? Test native messaging to a stub helper in all four browsers. | We know exactly which browsers need the helper, and the tree mapping is confirmed. |
-| **1. Core sync, WebDAV only** | IDs, change log, encryption, echo guard, conflict rules, deleted markers, compaction. Automated tests that replay random edits on 2–3 simulated browsers (including offline periods and a lost ID table) and check they end up identical with no duplicates. | Tests pass; Chrome + Firefox on a real Nextcloud server stay in step through renames, moves, deletes, offline edits. |
+| **1. Core sync, WebDAV only** *(built 2026-12-04; real-browser test pending, see TESTING.md)* | IDs, change log, encryption, shadow-based change detection, conflict rules, deleted markers, compaction. Automated tests that replay random edits on 2–3 simulated browsers (including offline periods and a lost ID table) and check they end up identical with no duplicates. | Tests pass; Chrome + Firefox on a real Nextcloud server stay in step through renames, moves, deletes, offline edits. |
 | **2. Quick join + backups** | Section 6. Tested against real, differing Chrome and Edge trees, and a deliberately messy Floccus-damaged copy. | Joining a browser that already has a real bookmark collection takes one click, shows correct counts, and creates no duplicates. |
 | **3. Folder storage** | Folder-picker adapter (Chrome, Edge), then the helper program + native-messaging adapter (all browsers). Tested on a Dropbox/OneDrive-synced folder and a network share. | Same tests as stage 1 pass on a synced folder. |
 | **4. driveSCW support** | driveSCW installs the helper; "Use your driveSCW account" in the extension. Work in the driveSCW repo too. | Firefox + Chrome sync through driveSCW with no separate login. |

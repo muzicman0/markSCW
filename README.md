@@ -9,7 +9,16 @@ browsers, without creating duplicates.
   driveSCW account.
 - There's no markSCW server, no account, and no tracking.
 
-**Status:** planning; nothing is built yet. See [PLAN.md](PLAN.md).
+**Status:** stage 1 (core sync over WebDAV) is built and tested automatically; real-browser
+testing is next. Not ready for everyday use yet. See [PLAN.md](PLAN.md) and
+[TESTING.md](TESTING.md).
+
+## Layout
+
+- `extension/`: the browser extension (load this folder unpacked). `extension/src/core/` is the
+  sync engine, plain JavaScript with no dependencies.
+- `test/`: automated tests (`npm test`, Node 20+).
+- `probe/`: the stage 0 test extension (to be removed).
 
 ## License
 
